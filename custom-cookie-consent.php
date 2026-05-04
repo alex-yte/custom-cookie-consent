@@ -2,13 +2,14 @@
 /*
 Plugin Name: Custom Cookie Consent
 Description: Показывает настраиваемый попап с согласием на использование куки.
-Version: 2.2.4
+Version: 2.2.6.2
 Author: Denis
 */
 
 defined('ABSPATH') or die('No script kiddies please!');
 
-function ccc_enqueue_assets() {
+function ccc_enqueue_assets()
+{
     wp_enqueue_script('ccc-script', plugin_dir_url(__FILE__) . 'assets/js/popup.js', array(), false, true);
 
     $options = get_option('ccc_settings');
@@ -17,7 +18,8 @@ function ccc_enqueue_assets() {
 add_action('wp_enqueue_scripts', 'ccc_enqueue_assets');
 
 
-function ccc_add_popup_html() {
+function ccc_add_popup_html()
+{
 
     if (isset($_COOKIE['cookie_consent'])) {
         return; // Не показываем попап
@@ -25,88 +27,223 @@ function ccc_add_popup_html() {
 
 
     $options = get_option('ccc_settings');
-    $popup_text = $options['message'] ?? '<p>Для корректной работы сайт использует метрические системы, такие как Яндекс.Метрика, а также cookie-файлы. Продолжая использование сайта, Вы даете свое согласие на это. Подробнее в <a href="/privacy-policy" target="_blank">Политике Конфиденциальности</a>.</p>';
-    ?>
+    $page_url = $_SERVER['REQUEST_URI'] ?? '';
+    //if /en/ in url show english message
+    if (strpos($page_url, '/en/') !== false) {
+        $popup_text = $options['messageEN'] ?? '<p>For the proper functioning of the site, it uses metric systems such as Yandex.Metrica, as well as cookies. By continuing to use the site, you give your consent to this. More details in the <a href="/en/privacy-policy" target="_blank">Privacy Policy</a>.</p>';
+    } else {
+        $popup_text = $options['message'] ?? '<p>Для корректной работы сайт использует метрические системы, такие как Яндекс.Метрика, а также cookie-файлы. Продолжая использование сайта, Вы даете свое согласие на это. Подробнее в <a href="/privacy-policy" target="_blank">Политике Конфиденциальности</a>.</p>';
+    }
+?>
 
     <style>
-
         #cookie-popup {
-            width: <?php echo esc_attr($options['popup_width']); ?>;
+            width:
+                <?php
+                echo esc_attr($options['popup_width'] ?? '100vw') != 'custom' ?
+                    esc_attr($options['popup_width']) :
+                    esc_attr($options['custom_width']);
+                ?>;
             background-color: <?php echo esc_attr($options['background_color']); ?>;
             padding: <?php echo esc_attr($options['popup_padding'] ?? '10px'); ?>;
             font-size: <?php echo esc_attr($options['font_size'] ?? '16px'); ?>;
             font-weight: <?php echo esc_attr($options['font_weight'] ?? '100'); ?>;
-            border: <?php echo esc_attr($options['border_width'] ?? '1px'); ?> solid <?php echo esc_attr($options['border_color'] ?? '#cccccc'); ?>;
-			position: fixed;
-			left: 50%;
-			transform: translateX(-50%);
-			color: <?php echo esc_attr($options['text_color'] ?? '#000000'); ?>;
-			border-radius: 10px;
-			z-index: 9999;
+            border:
+                <?php
+                    echo esc_attr($options['border_width'] ?? '1px'); ?>
+                    solid
+                    <?php echo esc_attr($options['border_color'] ?? '#cccccc');
+                ?>;
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            color:
+                <?php
+                    echo esc_attr($options['text_color'] ?? '#000000');
+                ?>;
+            border-radius: 10px;
+            z-index: 999999999;
             letter-spacing: <?php echo esc_attr($options['letter_spacing'] ?? 'inherit'); ?>;
             line-height: <?php echo esc_attr($options['line_height'] ?? '1.5'); ?>;
             font-family: <?php echo esc_attr($options['font_family'] ?? 'Arial, monospace'); ?>;
-            <?php echo esc_attr($options['animation'] ?? 'on') == 'on' ? 'animation: moveUp 0.5s ease-in-out;' : '' ?>
-            <?php echo esc_attr($options['btn_position'] ?? 'bottom') == 'right' ?
-                'display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: 10px;' :
-                ''
+            <?php
+                echo esc_attr($options['animation'] ?? 'on') == 'on' ? 'animation: moveUp 0.5s ease-in-out;' : '';
+            ?>
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 10px;
+            max-width: 90vw;
+            box-sizing: border-box;
+            <?php
+                // Горизонтальное расположение
+                $position_horizontal = $options['position-horizontal'] ?? 'center';
+                if ($position_horizontal === 'left') {
+                    echo 'left: 20px; transform: translateX(0) !important;';
+                } elseif ($position_horizontal === 'right') {
+                    echo 'left: auto; right: 20px; transform: translateX(0) !important;';
+                }
             ?>
         }
+
         @keyframes moveUp {
             from {
                 transform: translate(-50%, 100%);
             }
+
             to {
                 transform: translate(-50%, 0);
             }
         }
+
         #cookie-popup p {
             margin: 0;
             padding: 0;
-            margin-bottom: <?php
-                echo esc_attr(($options['btn_position'] ?? 'bottom') === 'right'
-                    ? '0'
-                    : ($options['popup_padding'] ?? '10px'));
-            ?>;
+            margin-bottom: 0;
         }
 
-		#cookie-popup.bottom {
-			bottom: 0px;
-		}
-		#cookie-popup.center {
-			top: 50%;
-			transform: translate(-50%, -50%);
+        #cookie-popup {
+            flex-wrap: wrap;
+        }
+
+        #cookie-popup.bottom {
+            bottom: 0px;
+        }
+
+        #cookie-popup.center {
+            top: 50%;
+            transform: translate(-50%, -50%);
             <?php echo esc_attr($options['animation'] ?? 'on') == 'on' ? 'animation: moveUpToCenter 0.5s ease-in-out;' : '' ?>;
-		}
+        }
+
         @keyframes moveUpToCenter {
             from {
                 transform: translate(-50%, 150%);
             }
+
             to {
                 transform: translate(-50%, -50%);
             }
         }
-        #cookie-popup a{
-			color: inherit;
-			font-size: inherit;
-			font-weight: inherit;
+
+        #cookie-popup a {
+            color: inherit;
+            font-size: inherit;
+            font-weight: inherit;
             text-decoration: underline !important;
+            word-break: break-word;
         }
-		#cookie-popup button {
-			font-family: inherit;
+
+        #cookie-popup button {
+            font-family: inherit;
+            height: fit-content;
+            width: fit-content;
             padding: <?php echo esc_attr($options['button_padding'] ?? '10px 20px'); ?>;
-		}
+            flex-shrink: 0;
+            white-space: nowrap;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.3s ease;
+        }
+
+        #cookie-popup button:hover {
+            opacity: 0.9;
+        }
+
         @media screen and (max-width: 768px) {
             #cookie-popup {
                 width: 100%;
                 padding: 10px;
-                gap: 5px;
+                flex-wrap: wrap;
+            }
+
+            #cookie-popup.bottom {
+                bottom: <?php echo esc_attr($options['bottom_offset'] ?? '0px'); ?>;
+            }
+
+            #cookie-popup p {
+                flex-basis: 100%;
+                word-break: break-word;
+            }
+
+            /* Применяем стили для мобильных устройств */
+            #cookie-popup {
+                flex-direction: <?php echo esc_attr($options['btn_position_mobile'] ?? 'bottom') == 'right' ? 'row' : 'column'; ?>;
+                gap: 10px;
+                <?php echo esc_attr($options['btn_position_mobile'] ?? 'bottom') == 'right' ? 'justify-content: center;' : 'justify-content: flex-start;'; ?>
+
+                <?php
+                    $mobile_h_align = $options['btn_position_mobile_horizontal'] ?? 'right';
+                    if ($mobile_h_align === 'center') {
+                        echo 'align-items: center;';
+                    } elseif ($mobile_h_align === 'left') {
+                        echo 'align-items: flex-start;';
+                    } elseif ($mobile_h_align === 'right') {
+                        echo 'align-items: flex-end;';
+                    }
+                ?>
             }
         }
-        #accept-cookie{
+
+        @media screen and (min-width: 769px) and (max-width: 1024px) {
+            #cookie-popup {
+                width: 100%;
+                padding: 10px;
+                flex-wrap: wrap;
+            }
+
+            #cookie-popup p {
+                flex-basis: 100%;
+            }
+
+            /* Применяем стили для планшетов */
+            #cookie-popup {
+                flex-direction: <?php echo esc_attr($options['btn_position_tablet'] ?? 'bottom') == 'right' ? 'row' : 'column'; ?>;
+                gap: 10px;
+                <?php echo esc_attr($options['btn_position_tablet'] ?? 'bottom') == 'right' ? 'justify-content: center;' : 'justify-content: flex-start;'; ?>
+
+                <?php
+                    $tablet_h_align = $options['btn_position_tablet_horizontal'] ?? 'right';
+                    if ($tablet_h_align === 'center') {
+                        echo 'align-items: center;';
+                    } elseif ($tablet_h_align === 'left') {
+                        echo 'align-items: flex-start;';
+                    } elseif ($tablet_h_align === 'right') {
+                        echo 'align-items: flex-end;';
+                    }
+                ?>
+            }
+        }
+
+        @media screen and (min-width: 1025px) {
+            /* Применяем стили для десктопа */
+            #cookie-popup {
+                flex-direction: <?php echo esc_attr($options['btn_position_desktop'] ?? 'bottom') == 'right' ? 'row' : 'column'; ?>;
+                gap: 10px;
+                flex-wrap: nowrap;
+                <?php echo esc_attr($options['btn_position_desktop'] ?? 'bottom') == 'right' ? 'justify-content: center;' : 'justify-content: flex-start;'; ?>
+
+                <?php
+                    $desktop_h_align = $options['btn_position_desktop_horizontal'] ?? 'right';
+                    if ($desktop_h_align === 'center') {
+                        echo 'align-items: center;';
+                    } elseif ($desktop_h_align === 'left') {
+                        echo 'align-items: flex-start;';
+                    } elseif ($desktop_h_align === 'right') {
+                        echo 'align-items: flex-end;';
+                    }
+                ?>
+            }
+
+            <?php if (esc_attr($options['btn_position_desktop'] ?? 'bottom') == 'right'): ?>
+            #cookie-popup p {
+                flex: 1;
+                min-width: 0;
+            }
+            <?php endif; ?>
+        }
+
+        #accept-cookie {
             border-radius: <?php echo esc_attr($options['button_round']); ?>;
             border: <?php echo esc_attr($options['button_border_width'] ?? '0px'); ?> solid <?php echo esc_attr($options['button_border_color']); ?>;
             background-color: <?php echo esc_attr($options['button_background']); ?>;
@@ -120,10 +257,16 @@ function ccc_add_popup_html() {
         <?php echo wp_kses_post(wpautop($popup_text)); ?>
 
         <button id="accept-cookie">
-            Принять
+            <?php
+            if (strpos($page_url, '/en/') !== false) {
+                echo 'Accept';
+            } else {
+                echo 'Принять';
+            }
+            ?>
         </button>
     </div>
-    <?php
+<?php
 }
 
 
@@ -133,10 +276,25 @@ require_once plugin_dir_path(__FILE__) . 'admin/settings-page.php';
 
 register_activation_hook(__FILE__, 'ccc_initialize_settings');
 
-function ccc_initialize_settings() {
+function ccc_initialize_settings()
+{
     $defaults = [
         'position' => 'bottom',
-        'btn_position' => 'right', // Положение кнопки
+        'position-horizontal' => 'center',
+
+        // Позиции кнопок для мобильных устройств
+        'btn_position_mobile' => 'bottom',
+        'btn_position_mobile_horizontal' => 'right',
+
+        // Позиции кнопок для планшетов
+        'btn_position_tablet' => 'bottom',
+        'btn_position_tablet_horizontal' => 'right',
+
+        // Позиции кнопок для десктопа
+        'btn_position_desktop' => 'bottom',
+        'btn_position_desktop_horizontal' => 'right',
+
+        'btn_position' => 'right', // Положение кнопки (для обратной совместимости)
         'animation' => 'on', // Анимация появления попапа
         'popup_width' => 'auto',
         'popup_padding' => '20px',
