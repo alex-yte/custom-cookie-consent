@@ -1,0 +1,215 @@
+/* =========================
+   BASE
+========================== */
+
+#cookie-popup {
+        width: var(--popup-width);
+        max-width: 90vw;
+
+        background-color: var(--popup-bg);
+        color: var(--popup-text);
+
+        padding: var(--popup-padding);
+
+        font-size: var(--popup-font-size);
+        font-weight: var(--popup-font-weight);
+        font-family: var(--popup-font-family);
+
+        letter-spacing: var(--popup-letter-spacing);
+        line-height: var(--popup-line-height);
+
+        border: var(--popup-border);
+        border-radius: 10px;
+
+        box-sizing: border-box;
+
+        position: fixed;
+
+        z-index: 999999999;
+
+        animation: var(--popup-animation);
+
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+
+        gap: 10px;
+
+        flex-wrap: wrap;
+}
+
+/* =========================
+   HORIZONTAL POSITION
+========================== */
+
+#cookie-popup.position-left {
+        left: 20px;
+        transform: none;
+}
+
+#cookie-popup.position-center {
+        left: 50%;
+        transform: translateX(-50%);
+}
+
+#cookie-popup.position-right {
+        right: 20px;
+        transform: none;
+}
+
+/* =========================
+   VERTICAL POSITION
+========================== */
+
+#cookie-popup.bottom {
+        bottom: 0;
+}
+
+#cookie-popup.center {
+        top: 50%;
+        transform: translate(-50%, -50%);
+}
+
+/* =========================
+   TYPOGRAPHY
+========================== */
+
+#cookie-popup p {
+        margin: 0;
+        padding: 0;
+}
+
+#cookie-popup a {
+        color: inherit;
+        font-size: inherit;
+        font-weight: inherit;
+
+        text-decoration: underline !important;
+
+        word-break: break-word;
+}
+
+/* =========================
+   BUTTON
+========================== */
+
+#cookie-popup button {
+        width: fit-content;
+        height: fit-content;
+
+        padding: var(--popup-button-padding);
+
+        font-family: inherit;
+        font-size: var(--popup-button-font-size);
+        font-weight: var(--popup-button-font-weight);
+
+        color: var(--popup-button-color);
+        background-color: var(--popup-button-bg);
+
+        border: var(--popup-button-border);
+        border-radius: var(--popup-button-radius);
+
+        white-space: nowrap;
+
+        flex-shrink: 0;
+
+        cursor: pointer;
+
+        transition: opacity 0.3s ease;
+}
+
+#cookie-popup button:hover {
+        opacity: 0.9;
+}
+
+/* =========================
+   ANIMATIONS
+========================== */
+
+@keyframes moveUp {
+        from {
+                transform: translate(-50%, 100%);
+        }
+
+        to {
+                transform: translate(-50%, 0);
+        }
+}
+
+@keyframes moveUpToCenter {
+        from {
+                transform: translate(-50%, 150%);
+        }
+
+        to {
+                transform: translate(-50%, -50%);
+        }
+}
+
+/* =========================
+   MOBILE
+========================== */
+
+@media screen and (max-width: 768px) {
+        #cookie-popup {
+                width: 100%;
+
+                padding: 10px;
+
+                flex-wrap: wrap;
+
+                flex-direction: var(--mobile-flex-direction);
+                justify-content: var(--mobile-justify-content);
+                align-items: var(--mobile-align-items);
+        }
+
+        #cookie-popup.bottom {
+                bottom: var(--mobile-bottom-offset);
+        }
+
+        #cookie-popup p {
+                flex-basis: 100%;
+                word-break: break-word;
+        }
+}
+
+/* =========================
+   TABLET
+========================== */
+
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+        #cookie-popup {
+                width: 100%;
+
+                padding: 10px;
+
+                flex-wrap: wrap;
+
+                flex-direction: var(--tablet-flex-direction);
+                justify-content: var(--tablet-justify-content);
+                align-items: var(--tablet-align-items);
+        }
+
+        #cookie-popup p {
+                flex-basis: 100%;
+        }
+}
+
+/* =========================
+   DESKTOP
+========================== */
+
+@media screen and (min-width: 1025px) {
+        #cookie-popup {
+                flex-wrap: nowrap;
+
+                flex-direction: var(--desktop-flex-direction);
+                justify-content: var(--desktop-justify-content);
+                align-items: var(--desktop-align-items);
+        }
+
+        #cookie-popup.desktop-text-fluid p {
+                flex: 1;
+                min-width: 0;
+        }
+}
